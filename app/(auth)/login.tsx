@@ -38,7 +38,7 @@ export default function LogInScreen() {
 
   return (
     <Screen>
-      <ScreenHeader eyebrow="Profile Share" title="Welcome back" />
+      <ScreenHeader eyebrow="Connect Now" title="Welcome back" />
       <Card>
       <ControlledInput
         control={control}

@@ -120,7 +120,7 @@ export default function ScanScreen() {
         </View>
       </View>
       <Text style={[styles.hint, { color: colors.text }]}>
-        Point the camera at a Profile Share QR code.
+        Point the camera at a Connect Now QR code.
       </Text>
       <Button title="Cancel" variant="ghost" onPress={() => router.back()} />
     </SafeAreaView>

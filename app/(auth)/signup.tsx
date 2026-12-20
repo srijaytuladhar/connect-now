@@ -38,7 +38,7 @@ export default function SignUpScreen() {
 
   return (
     <Screen>
-      <ScreenHeader eyebrow="Profile Share" title="Create your card" subtitle="Your details stay on this device." />
+      <ScreenHeader eyebrow="Connect Now" title="Create your card" subtitle="Your details stay on this device." />
       <Card>
       <ControlledInput
         control={control}

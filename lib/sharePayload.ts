@@ -107,7 +107,7 @@ export function encodeSharePayload(profile: Profile): EncodedShare {
 
 export type DecodeResult = { ok: true; profile: ProfileData } | { ok: false; error: string };
 
-const NOT_OURS = 'This QR code is not a Profile Share code.';
+const NOT_OURS = 'This QR code is not a Connect Now code.';
 
 export function decodeSharePayload(raw: string): DecodeResult {
   let json: unknown;

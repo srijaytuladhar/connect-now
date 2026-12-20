@@ -40,7 +40,7 @@ export default function WelcomeScreen() {
           </View>
           <CardArt />
           <Text accessibilityRole="header" style={styles.heading}>
-            Profile Share
+            Connect Now
           </Text>
           <Text style={styles.tagline}>Your business card, one scan away.</Text>
         </GradientPanel>

@@ -25,7 +25,7 @@ export default function NfcReceiveScreen() {
 
       const data = await receiveOverNfc(signal);
       if (signal.aborted) return;
-      if (data === null) return fail('That NFC tag does not hold a Profile Share profile.');
+      if (data === null) return fail('That NFC tag does not hold a Connect Now profile.');
 
       const result = decodeSharePayload(data);
       if (!result.ok) return fail(result.error);

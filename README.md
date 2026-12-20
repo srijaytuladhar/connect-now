@@ -1,4 +1,4 @@
-# Profile Share
+# Connect Now
 
 A prototype digital business card app: create an account, build a profile, and share it with
 another phone by QR code or NFC. Built with Expo SDK 58, TypeScript and Expo Router. There is no
@@ -80,7 +80,7 @@ hold the other phone 10–20 cm away.
 
 2. Open `scripts/sample-profile.png` on the computer screen and scan it from the phone. You
    should see the card for "Sam Sample".
-3. Scan `scripts/sample-invalid.png`. You should see "This QR code is not a Profile Share code."
+3. Scan `scripts/sample-invalid.png`. You should see "This QR code is not a Connect Now code."
 
 ## NFC sharing
 

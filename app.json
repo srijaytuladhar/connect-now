@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Profile Share",
+    "name": "Connect Now",
     "slug": "profile-share",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -16,7 +16,13 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "package": "com.siza.tuladhar.profileshare"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -27,7 +33,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Profile Share uses the camera to scan profile QR codes.",
+          "cameraPermission": "Connect Now uses the camera to scan profile QR codes.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -35,6 +41,12 @@
       "expo-font",
       "./plugins/withNfcSharing"
     ],
-    "scheme": "profileshare"
+    "scheme": "profileshare",
+    "extra": {
+      "eas": {
+        "projectId": "556c5371-e2fa-4f9e-80f2-6a662ad173af"
+      }
+    },
+    "owner": "siza.tuladhar"
   }
 }

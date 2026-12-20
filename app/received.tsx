@@ -20,7 +20,7 @@ export default function ReceivedProfileScreen() {
     return (
       <StateView
         title="Nothing scanned yet"
-        message="Scan a Profile Share QR code to see someone's card here."
+        message="Scan a Connect Now QR code to see someone's card here."
         actionLabel="Go back"
         onAction={goBack}
       />
