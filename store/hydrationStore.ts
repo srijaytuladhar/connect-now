@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-type StoreName = 'auth' | 'profiles' | 'theme';
+type StoreName = 'auth' | 'profiles' | 'theme' | 'contacts';
 
 interface HydrationState {
   loaded: Record<StoreName, boolean>;
@@ -12,7 +12,7 @@ interface HydrationState {
  * persisted stores: updating them after a failed read would overwrite the data.
  */
 export const useHydrationStore = create<HydrationState>()(() => ({
-  loaded: { auth: false, profiles: false, theme: false },
+  loaded: { auth: false, profiles: false, theme: false, contacts: false },
   failed: false,
 }));
 

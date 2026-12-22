@@ -6,6 +6,9 @@ export interface DemoUser {
   profile: Omit<ProfileData, 'updatedAt'>;
 }
 
+/** A sample card from assets/cards, drawn by scripts/demo-cards.py. */
+const card = (name: string) => ({ uri: `bundled:${name}`, width: 1050, height: 600 });
+
 // Ready-made people for trying the app without signing up. Only years were given for the
 // dates, so each period starts in January and ends in December.
 export const DEMO_USERS: DemoUser[] = [
@@ -17,6 +20,9 @@ export const DEMO_USERS: DemoUser[] = [
       title: 'Senior Software Engineer',
       address: '',
       workplace: 'Fonepay',
+      email: 'srijay@demo.test',
+      phone: '+977 9800000001',
+      officeCard: { front: card('srijay-front'), back: card('srijay-back') },
       yearsOfExperience: 5,
       experience: [
         {
@@ -58,6 +64,9 @@ export const DEMO_USERS: DemoUser[] = [
       title: 'Finance Manager',
       address: '',
       workplace: 'Possible Health',
+      email: 'kumar@demo.test',
+      phone: '+977 9800000002',
+      officeCard: { front: card('kumar-front'), back: card('kumar-back') },
       yearsOfExperience: 5,
       experience: [
         {

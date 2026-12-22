@@ -27,8 +27,8 @@ interface OptionProps {
   hint: string;
   icon: IconName;
   colors: Gradient;
-  /** Which side of the middle it floats to: -1 left, 1 right. */
-  side: -1 | 1;
+  /** Where it floats to: -1 left, 0 straight up, 1 right. */
+  side: -1 | 0 | 1;
   progress: Animated.Value;
   onPress: () => void;
 }
@@ -152,6 +152,15 @@ export function ConnectMenu() {
               onPress={choose(() => void openMethod('qr', qrChannel.unavailableReason, '/my-qr'))}
             />
             <Option
+              title="NFC"
+              hint="Share or receive a card by tapping phones"
+              icon="radio"
+              colors={['#6B21A8', '#BE185D']}
+              side={0}
+              progress={progress}
+              onPress={choose(() => router.push('/nfc'))}
+            />
+            <Option
               title="Receive"
               hint="Opens the camera to scan a QR code"
               icon="scan"
@@ -205,7 +214,7 @@ const styles = StyleSheet.create({
     right: 0,
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: spacing.xl * 2,
+    gap: spacing.xl,
     pointerEvents: 'box-none',
   },
   option: { alignItems: 'center', gap: spacing.sm },

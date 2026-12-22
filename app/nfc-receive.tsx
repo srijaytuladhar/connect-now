@@ -56,7 +56,7 @@ export default function NfcReceiveScreen() {
       loading
       icon="radio-outline"
       title="Waiting for a tap"
-      message="The other person opens NFC, then Share via NFC. Hold the backs of the two phones together."
+      message="The other person taps Connect, then NFC, then Share via NFC. Hold the backs of the two phones together."
       actionLabel="Cancel"
       onAction={goBack}
     />

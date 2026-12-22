@@ -38,7 +38,9 @@ the same Expo account in Expo Go.
 
 The welcome and log-in screens have buttons for two ready-made people, **Srijay Tuladhar** and
 **Kumar Tamang**. Their details are in `lib/demoUsers.ts`. Edits made in the app are kept on that
-device; changing the file does not update a person who has already been used there.
+device; changing the file does not overwrite a person who has already been used there, but a
+detail they never had is added the next time you log in as them. Both come with a sample office
+card (`assets/cards`, redrawn with `python scripts/demo-cards.py`).
 
 To try sharing with two phones, log in as one person on each.
 
@@ -68,7 +70,7 @@ hold the other phone 10–20 cm away.
 2. On each phone, create an account and complete the profile.
 3. Phone A: tap **Connect**, the round button in the bottom bar, then **Share**.
 4. Phone B: tap **Connect**, then **Receive**, allow the camera, and point it at phone A.
-5. Phone B shows phone A's card. Tap **Connect** to see the "coming soon" message.
+5. Phone B shows phone A's card. Tap **Connect** to save them to **Contacts**.
 
 ### With one phone
 
@@ -102,8 +104,8 @@ asks for an Android package name, such as `com.yourname.profileshare`.
 **Share a profile:**
 
 1. Turn NFC on in both phones and open the app on both.
-2. Sender: **NFC → Share via NFC**, and keep that screen open.
-3. Receiver: **NFC → Receive via NFC**.
+2. Sender: **Connect → NFC → Share via NFC**, and keep that screen open.
+3. Receiver: **Connect → NFC → Receive via NFC**.
 4. Hold the backs of the phones together until the card appears.
 
 **How it works:** the sending phone behaves like an NFC tag (host card emulation) and the
@@ -152,13 +154,14 @@ npx expo-doctor
 - The QR code holds your profile, including your address, as readable text. Anyone who can see
   or photograph it can read it.
 - Codes are not signed, so a scanned profile cannot be proven to be from the person it names.
-- Scanned profiles are not saved; they are gone when the app restarts.
+- Saved contacts are a copy taken when you tapped Connect. Scan the person again to update it.
+- Profile photos and office card pictures stay on your phone; they are not sent to others.
 - A warning appears above about 1,200 bytes. Above 2,953 bytes no QR code can be made.
 - Profiles are limited to 20 education and 20 work entries.
 - NFC works between Android phones only, needs a built app, and both screens must be on and
   unlocked. iPhones cannot send or receive by NFC in this app.
 - NFC has not been tried on real phones yet.
-- Connect only shows a "coming soon" message.
+- Chat is not built yet: it needs a server.
 
 **Platform**
 

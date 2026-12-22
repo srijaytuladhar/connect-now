@@ -28,6 +28,19 @@ export interface Experience {
   current: boolean;
 }
 
+/** A picture the user picked, kept on this phone. */
+export interface StoredImage {
+  /** A file name in the app's image folder, or a data: URI in the browser. */
+  uri: string;
+  width: number;
+  height: number;
+}
+
+export type CardSide = 'front' | 'back';
+
+/** Photos of the user's printed office business card. */
+export type OfficeCardImages = Partial<Record<CardSide, StoredImage>>;
+
 export interface Profile {
   userId: string;
   fullName: string;
@@ -37,6 +50,13 @@ export interface Profile {
   yearsOfExperience: number | null;
   education: Education[];
   experience: Experience[];
+  /** Optional, so profiles saved before these fields existed stay valid. */
+  email?: string;
+  phone?: string;
+  /** Stays on this phone, like the office card. */
+  photo?: StoredImage;
+  /** Stays on this phone: pictures are too large for a QR code. */
+  officeCard?: OfficeCardImages;
   updatedAt: string;
 }
 
@@ -45,8 +65,15 @@ export type ProfileData = Omit<Profile, 'userId'>;
 
 export type BasicInfo = Pick<
   Profile,
-  'fullName' | 'title' | 'address' | 'workplace' | 'yearsOfExperience'
+  'fullName' | 'title' | 'address' | 'workplace' | 'yearsOfExperience' | 'email' | 'phone'
 >;
+
+/** Someone whose card you saved. */
+export interface Contact {
+  id: string;
+  profile: ProfileData;
+  savedAt: string;
+}
 
 export interface SharePayload {
   v: 1;

@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { StateView } from '@/components/StateView';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useAuthStore, useCurrentUser } from '@/store/authStore';
+import { useContactsStore } from '@/store/contactsStore';
 import { useHydrationStore } from '@/store/hydrationStore';
 import { useProfileStore } from '@/store/profileStore';
 
@@ -15,6 +16,7 @@ function retryLoading() {
   useHydrationStore.setState({ failed: false });
   void useAuthStore.persist.rehydrate();
   void useProfileStore.persist.rehydrate();
+  void useContactsStore.persist.rehydrate();
 }
 
 function RootNavigator() {
@@ -46,6 +48,8 @@ function RootNavigator() {
         <Stack.Screen name="my-qr" options={{ headerShown: false }} />
         <Stack.Screen name="scan" options={{ title: 'Scan QR code' }} />
         <Stack.Screen name="received" options={{ title: 'Received profile' }} />
+        <Stack.Screen name="contacts/[id]" options={{ title: 'Contact' }} />
+        <Stack.Screen name="nfc" options={{ title: 'Connect' }} />
         <Stack.Screen name="nfc-share" options={{ title: 'Share via NFC' }} />
         <Stack.Screen name="nfc-receive" options={{ title: 'Receive via NFC' }} />
       </Stack.Protected>
@@ -61,7 +65,7 @@ function RootNavigator() {
 export default function RootLayout() {
   const { isDark, colors } = useAppTheme();
   const loaded = useHydrationStore(
-    ({ loaded }) => loaded.auth && loaded.profiles && loaded.theme,
+    ({ loaded }) => loaded.auth && loaded.profiles && loaded.theme && loaded.contacts,
   );
   const failed = useHydrationStore((state) => state.failed);
   const base = isDark ? DarkTheme : DefaultTheme;

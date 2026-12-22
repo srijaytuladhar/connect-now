@@ -24,6 +24,8 @@ export function BasicInfoForm({ userId, profile, submitLabel, onSaved }: Props) 
       title: profile?.title ?? '',
       address: profile?.address ?? '',
       workplace: profile?.workplace ?? '',
+      email: profile?.email ?? '',
+      phone: profile?.phone ?? '',
       yearsOfExperience: profile?.yearsOfExperience?.toString() ?? '',
     },
   });
@@ -54,6 +56,26 @@ export function BasicInfoForm({ userId, profile, submitLabel, onSaved }: Props) 
         label="Title / headline (required)"
         placeholder="e.g. Software Engineer"
         maxLength={LIMITS.title}
+      />
+      <ControlledInput
+        control={control}
+        name="email"
+        label="Email"
+        placeholder="name@example.com"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        autoCorrect={false}
+        maxLength={LIMITS.email}
+      />
+      <ControlledInput
+        control={control}
+        name="phone"
+        label="Phone number"
+        placeholder="+977 98XXXXXXXX"
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        maxLength={LIMITS.phone}
       />
       <ControlledInput
         control={control}

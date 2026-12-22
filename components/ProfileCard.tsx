@@ -2,10 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { Card } from '@/components/Card';
+import { ContactDetails } from '@/components/ContactDetails';
 import { EducationItem } from '@/components/EducationItem';
 import { ExperienceItem } from '@/components/ExperienceItem';
 import { GradientPanel } from '@/components/GradientPanel';
 import type { IconName } from '@/components/IconBadge';
+import { OfficeCard } from '@/components/OfficeCard';
 import { SectionTitle } from '@/components/SectionTitle';
 import { gradientFor, radius, shadow, spacing, typography } from '@/constants/theme';
 import { useAppTheme } from '@/hooks/useAppTheme';
@@ -33,39 +35,47 @@ function Stat({ value, label }: { value: string; label: string }) {
 /** The digital business card, used for your own profile and for scanned ones. */
 export function ProfileCard({ profile }: { profile: ProfileData }) {
   const { colors } = useAppTheme();
-  const { fullName, title, workplace, address, yearsOfExperience, experience, education } = profile;
+  const { fullName, title, workplace, address, yearsOfExperience, experience, education, officeCard } =
+    profile;
+  const hasOfficeCard = Boolean(officeCard?.front || officeCard?.back);
   const empty = <Text style={[typography.body, { color: colors.textMuted }]}>Nothing added yet.</Text>;
 
   return (
     <View style={styles.stack}>
-      <View style={[styles.hero, { backgroundColor: colors.surface }]}>
-        <GradientPanel colors={gradientFor(fullName)} style={styles.face}>
-          <Avatar name={fullName} size={84} inverted />
-          <Text accessibilityRole="header" style={styles.name}>
-            {fullName}
-          </Text>
-          <Text style={styles.headline}>{title}</Text>
-          {workplace || address ? (
-            <View style={styles.chips}>
-              {workplace ? <Chip icon="business" text={workplace} /> : null}
-              {address ? <Chip icon="location" text={address} /> : null}
-            </View>
-          ) : null}
-        </GradientPanel>
-        <View style={styles.stats}>
-          {yearsOfExperience !== null ? (
+      {officeCard && hasOfficeCard ? (
+        <OfficeCard images={officeCard} />
+      ) : (
+        <View style={[styles.hero, { backgroundColor: colors.surface }]}>
+          <GradientPanel colors={gradientFor(fullName)} style={styles.face}>
+            <Avatar name={fullName} photo={profile.photo} size={84} inverted />
+            <Text accessibilityRole="header" style={styles.name}>
+              {fullName}
+            </Text>
+            <Text style={styles.headline}>{title}</Text>
+            {workplace || address ? (
+              <View style={styles.chips}>
+                {workplace ? <Chip icon="business" text={workplace} /> : null}
+                {address ? <Chip icon="location" text={address} /> : null}
+              </View>
+            ) : null}
+          </GradientPanel>
+          <View style={styles.stats}>
+            {yearsOfExperience !== null ? (
+              <Stat
+                value={String(yearsOfExperience)}
+                label={yearsOfExperience === 1 ? 'Year' : 'Years'}
+              />
+            ) : null}
+            <Stat value={String(experience.length)} label={experience.length === 1 ? 'Role' : 'Roles'} />
             <Stat
-              value={String(yearsOfExperience)}
-              label={yearsOfExperience === 1 ? 'Year' : 'Years'}
+              value={String(education.length)}
+              label={education.length === 1 ? 'Qualification' : 'Qualifications'}
             />
-          ) : null}
-          <Stat value={String(experience.length)} label={experience.length === 1 ? 'Role' : 'Roles'} />
-          <Stat
-            value={String(education.length)}
-            label={education.length === 1 ? 'Qualification' : 'Qualifications'}
-          />
+          </View>
         </View>
-      </View>
+      )}
+
+      <ContactDetails profile={profile} showIdentity={hasOfficeCard} />
 
       <Card>
         <SectionTitle icon="briefcase" title="Work experience" />

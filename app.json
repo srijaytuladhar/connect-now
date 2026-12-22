@@ -39,6 +39,14 @@
         }
       ],
       "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Connect Now needs your photos so you can add a profile photo and your business card.",
+          "cameraPermission": "Connect Now uses the camera to scan profile QR codes.",
+          "microphonePermission": false
+        }
+      ],
       "./plugins/withNfcSharing"
     ],
     "scheme": "profileshare",

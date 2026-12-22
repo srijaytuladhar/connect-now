@@ -1,5 +1,7 @@
 import { BasicInfoForm } from '@/components/BasicInfoForm';
 import { EntrySections } from '@/components/EntrySections';
+import { OfficeCardEditor } from '@/components/OfficeCardEditor';
+import { ProfilePhotoEditor } from '@/components/ProfilePhotoEditor';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { StateView } from '@/components/StateView';
@@ -14,6 +16,7 @@ export default function ProfileScreen() {
   return (
     <Screen edges={['top', 'left', 'right']}>
       <ScreenHeader eyebrow="Your details" title="Profile" subtitle="This is what people see on your card." />
+      <ProfilePhotoEditor profile={profile} />
       <BasicInfoForm
         key={profile.userId}
         userId={profile.userId}
@@ -21,6 +24,7 @@ export default function ProfileScreen() {
         submitLabel="Save basic info"
         onSaved={() => showSuccess('Profile saved')}
       />
+      <OfficeCardEditor profile={profile} />
       <EntrySections profile={profile} />
     </Screen>
   );

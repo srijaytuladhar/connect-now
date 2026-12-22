@@ -9,6 +9,8 @@ export const LIMITS = {
   organisation: 100,
   description: 300,
   years: 80,
+  email: 120,
+  phone: 24,
   entries: 20,
   password: 128,
 } as const;
@@ -28,6 +30,14 @@ const email = z
   .trim()
   .min(1, 'Email is required')
   .pipe(z.email('Enter a valid email address'));
+
+const isEmail = (value: string) => z.email().safeParse(value).success;
+
+/** Digits with the usual separators and an optional leading +. */
+export const isPhone = (value: string) => {
+  const digits = value.replace(/\D/g, '').length;
+  return /^\+?[\d\s().-]+$/.test(value) && digits >= 7 && digits <= 15;
+};
 
 export const signUpSchema = z
   .object({
@@ -53,6 +63,15 @@ export const basicInfoSchema = z.object({
   title: required('Title', LIMITS.title),
   address: optional('Address', LIMITS.address),
   workplace: optional('Workplace', LIMITS.organisation),
+  // Both may be left empty, but what is typed must look right.
+  email: optional('Email', LIMITS.email).refine(
+    (value) => value === '' || isEmail(value),
+    'Enter a valid email address',
+  ),
+  phone: optional('Phone number', LIMITS.phone).refine(
+    (value) => value === '' || isPhone(value),
+    'Enter a valid phone number (7 to 15 digits)',
+  ),
   // Kept as text while editing; empty means "not given".
   yearsOfExperience: z
     .string()

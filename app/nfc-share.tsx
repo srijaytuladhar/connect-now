@@ -81,7 +81,7 @@ export default function NfcShareScreen() {
           {status === 'sent' ? 'Profile sent' : 'Ready to send'}
         </Text>
         <Text style={[styles.body, { color: colors.textMuted }]}>
-          On the other phone, open NFC, then Receive via NFC. Hold the backs of the two phones
+          On the other phone, tap Connect, then NFC, then Receive via NFC. Hold the backs of the two phones
           together and keep this screen open.
         </Text>
       </View>

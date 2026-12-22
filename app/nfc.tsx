@@ -12,7 +12,7 @@ export default function NfcScreen() {
   const { busy, open } = useOpenMethod();
 
   return (
-    <Screen edges={['top', 'left', 'right']}>
+    <Screen>
       <ScreenHeader eyebrow="Tap to swap" title="NFC" subtitle="Hold two phones together." />
       <FadeIn style={styles.group}>
         <ActionTile

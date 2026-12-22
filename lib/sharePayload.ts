@@ -25,6 +25,9 @@ const profileSchema = z.object({
   title: requiredText(LIMITS.title),
   address: text(LIMITS.address),
   workplace: text(LIMITS.organisation),
+  // Optional: codes made before these fields existed are still read.
+  email: text(LIMITS.email).optional(),
+  phone: text(LIMITS.phone).optional(),
   yearsOfExperience: z.number().min(0).max(LIMITS.years).nullable(),
   education: z
     .array(
@@ -59,6 +62,8 @@ export function toSharePayload(profile: Profile): SharePayload {
       title: profile.title,
       address: profile.address,
       workplace: profile.workplace,
+      ...(profile.email ? { email: profile.email } : {}),
+      ...(profile.phone ? { phone: profile.phone } : {}),
       yearsOfExperience: profile.yearsOfExperience,
       education: profile.education.map((e) => ({
         id: e.id,

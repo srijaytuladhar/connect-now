@@ -4,7 +4,15 @@ import { sortNewestFirst } from '@/lib/dates';
 import { persistStorage, STORAGE_KEYS } from '@/lib/storage';
 import { useAuthStore } from '@/store/authStore';
 import { reportHydration } from '@/store/hydrationStore';
-import type { BasicInfo, Education, Experience, Profile, ProfileData } from '@/types';
+import type {
+  BasicInfo,
+  CardSide,
+  Education,
+  Experience,
+  Profile,
+  ProfileData,
+  StoredImage,
+} from '@/types';
 
 interface PersistedProfiles {
   /** Keyed by user id, so several accounts can share one phone. */
@@ -20,6 +28,10 @@ interface ProfileState extends PersistedProfiles {
   deleteEducation: (userId: string, entryId: string) => void;
   saveExperience: (userId: string, entry: Experience) => void;
   deleteExperience: (userId: string, entryId: string) => void;
+  /** Passing no image removes it. */
+  savePhoto: (userId: string, photo?: StoredImage) => void;
+  /** Passing no image removes that side. */
+  saveOfficeCard: (userId: string, side: CardSide, image?: StoredImage) => void;
   finishSetup: (userId: string) => void;
   setReceived: (profile: ProfileData | null) => void;
 }
@@ -65,6 +77,9 @@ export const useProfileStore = create<ProfileState>()(
           update(userId, (p) => ({ experience: sortNewestFirst(upsert(p.experience, entry)) })),
         deleteExperience: (userId, entryId) =>
           update(userId, (p) => ({ experience: p.experience.filter((e) => e.id !== entryId) })),
+        savePhoto: (userId, photo) => update(userId, () => ({ photo })),
+        saveOfficeCard: (userId, side, image) =>
+          update(userId, (p) => ({ officeCard: { ...p.officeCard, [side]: image } })),
         finishSetup: (userId) =>
           set((state) => ({ setupDone: { ...state.setupDone, [userId]: true } })),
         setReceived: (received) => set({ received }),
