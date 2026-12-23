@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { aspectOf, CardImage } from '@/components/CardImage';
+import { GeneratedCard } from '@/components/GeneratedCard';
 import { SectionTitle } from '@/components/SectionTitle';
 import { radius, spacing, typography } from '@/constants/theme';
 import { useAppTheme } from '@/hooks/useAppTheme';
@@ -75,25 +77,128 @@ function Side({ userId, side, image }: { userId: string; side: CardSide; image?:
   );
 }
 
-/** Adds, previews, replaces and removes the pictures of the printed office card. */
+/** Adds or removes the company logo shown on the generated card. */
+function LogoEditor({ profile }: { profile: Profile }) {
+  const { colors } = useAppTheme();
+  const saveLogo = useProfileStore((state) => state.saveLogo);
+  const { busy, pick } = useImagePick();
+  const { userId, logo } = profile;
+
+  const choose = () =>
+    void pick((picked) => {
+      saveLogo(userId, picked);
+      deleteImage(logo);
+      showSuccess('Logo saved');
+    });
+
+  const remove = () =>
+    confirmAction('Remove logo?', 'The card will show your company name instead.', 'Remove', () => {
+      saveLogo(userId);
+      deleteImage(logo);
+      showSuccess('Logo removed');
+    });
+
+  return (
+    <View style={styles.side}>
+      <Text style={[typography.label, { color: colors.text }]}>Company logo</Text>
+      <Button
+        title={logo ? 'Change logo' : 'Add company logo'}
+        variant="secondary"
+        icon="image-outline"
+        loading={busy}
+        onPress={choose}
+      />
+      {logo ? (
+        <Button
+          title="Remove logo"
+          variant="danger"
+          icon="trash-outline"
+          disabled={busy}
+          onPress={remove}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+type Mode = 'generate' | 'upload';
+
+/** Lets the user show a generated business card, or photos of their printed one. */
 export function OfficeCardEditor({ profile }: { profile: Profile }) {
   const { colors } = useAppTheme();
   const { userId, officeCard } = profile;
+  const saveOfficeCard = useProfileStore((state) => state.saveOfficeCard);
+  const hasImages = Boolean(officeCard?.front || officeCard?.back);
+  const [wantsUpload, setWantsUpload] = useState(false);
+  // A saved picture always means upload mode, so the card shown matches what is edited.
+  const mode: Mode = hasImages || wantsUpload ? 'upload' : 'generate';
+
+  const useGenerated = () => {
+    if (!hasImages) {
+      setWantsUpload(false);
+      return;
+    }
+    confirmAction(
+      'Use a generated card?',
+      'Your uploaded card pictures will be removed from this phone.',
+      'Use generated card',
+      () => {
+        const { front, back } = officeCard ?? {};
+        saveOfficeCard(userId, 'front');
+        saveOfficeCard(userId, 'back');
+        deleteImage(front);
+        deleteImage(back);
+        setWantsUpload(false);
+        showSuccess('Using a generated card');
+      },
+    );
+  };
 
   return (
     <Card>
-      <SectionTitle icon="card" title="Office business card" />
+      <SectionTitle icon="card" title="Business card" />
       <Text style={[typography.caption, { color: colors.textMuted }]}>
-        Add pictures of your printed card to show it in place of the card header. They stay on this
-        phone and are not sent by QR code or NFC.
+        Generate a card from your details, or upload photos of your printed card to show instead.
+        Photos stay on this phone and are not sent by QR code or NFC.
       </Text>
-      <Side userId={userId} side="front" image={officeCard?.front} />
-      <Side userId={userId} side="back" image={officeCard?.back} />
+      <View style={styles.modes}>
+        <View style={styles.mode}>
+          <Button
+            title="Generate card"
+            variant={mode === 'generate' ? 'primary' : 'secondary'}
+            icon="sparkles-outline"
+            accessibilityLabel="Generate a business card from my details"
+            onPress={useGenerated}
+          />
+        </View>
+        <View style={styles.mode}>
+          <Button
+            title="Upload photo"
+            variant={mode === 'upload' ? 'primary' : 'secondary'}
+            icon="image-outline"
+            accessibilityLabel="Upload a photo of my business card"
+            onPress={() => setWantsUpload(true)}
+          />
+        </View>
+      </View>
+      {mode === 'generate' ? (
+        <>
+          <GeneratedCard profile={profile} />
+          <LogoEditor profile={profile} />
+        </>
+      ) : (
+        <>
+          <Side userId={userId} side="front" image={officeCard?.front} />
+          <Side userId={userId} side="back" image={officeCard?.back} />
+        </>
+      )}
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  modes: { flexDirection: 'row', gap: spacing.sm },
+  mode: { flex: 1 },
   side: { gap: spacing.sm },
   preview: { width: '100%', maxWidth: 360, maxHeight: 360, alignSelf: 'center' },
   empty: {

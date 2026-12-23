@@ -55,6 +55,8 @@ export interface Profile {
   phone?: string;
   /** Stays on this phone, like the office card. */
   photo?: StoredImage;
+  /** Company logo for the generated card. Stays on this phone. */
+  logo?: StoredImage;
   /** Stays on this phone: pictures are too large for a QR code. */
   officeCard?: OfficeCardImages;
   updatedAt: string;

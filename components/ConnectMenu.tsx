@@ -191,7 +191,7 @@ export function ConnectMenu() {
             end={{ x: 1, y: 1 }}
             style={[styles.circle, { borderColor: colors.surface }]}
           >
-            <Ionicons name={expanded ? 'close' : 'people'} size={30} color="#FFFFFF" />
+            <Ionicons name={expanded ? 'close' : 'share-social'} size={30} color="#FFFFFF" />
           </LinearGradient>
           {/* White over the dimmed page, so it stays readable while the menu is open. */}
           <Text style={[styles.label, { color: expanded ? '#FFFFFF' : colors.primary }]}>

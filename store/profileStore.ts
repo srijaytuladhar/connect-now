@@ -30,6 +30,8 @@ interface ProfileState extends PersistedProfiles {
   deleteExperience: (userId: string, entryId: string) => void;
   /** Passing no image removes it. */
   savePhoto: (userId: string, photo?: StoredImage) => void;
+  /** Passing no image removes the company logo. */
+  saveLogo: (userId: string, logo?: StoredImage) => void;
   /** Passing no image removes that side. */
   saveOfficeCard: (userId: string, side: CardSide, image?: StoredImage) => void;
   finishSetup: (userId: string) => void;
@@ -78,6 +80,7 @@ export const useProfileStore = create<ProfileState>()(
         deleteExperience: (userId, entryId) =>
           update(userId, (p) => ({ experience: p.experience.filter((e) => e.id !== entryId) })),
         savePhoto: (userId, photo) => update(userId, () => ({ photo })),
+        saveLogo: (userId, logo) => update(userId, () => ({ logo })),
         saveOfficeCard: (userId, side, image) =>
           update(userId, (p) => ({ officeCard: { ...p.officeCard, [side]: image } })),
         finishSetup: (userId) =>

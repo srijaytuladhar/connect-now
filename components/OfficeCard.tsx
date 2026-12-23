@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -14,26 +14,24 @@ import { MIN_TAP_SIZE, spacing, typography } from '@/constants/theme';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import type { OfficeCardImages } from '@/types';
 
-/** The printed office card. With both sides, a tap turns it over. */
-export function OfficeCard({ images }: { images: OfficeCardImages }) {
+/** Two faces that turn over with a tap. */
+export function FlipCard({
+  front,
+  back,
+  aspectRatio,
+  label,
+  maxWidth,
+}: {
+  front: ReactNode;
+  back: ReactNode;
+  aspectRatio: number;
+  label: string;
+  maxWidth?: number;
+}) {
   const { colors } = useAppTheme();
   const [showBack, setShowBack] = useState(false);
   const [progress] = useState(() => new Animated.Value(0));
-  const { front, back } = images;
-  const first = front ?? back;
-  if (!first) return null;
-
-  const aspectRatio = aspectOf(first);
-  // A tall card is narrowed, so it does not fill the whole screen.
-  const size = { aspectRatio, maxWidth: aspectRatio < 1 ? 320 : undefined };
-
-  if (!front || !back) {
-    return (
-      <View style={[styles.card, size]}>
-        <CardImage image={first} label={`Office business card, ${front ? 'front' : 'back'}`} />
-      </View>
-    );
-  }
+  const size = { aspectRatio, maxWidth: maxWidth ?? (aspectRatio < 1 ? 320 : undefined) };
 
   const flip = async () => {
     const next = !showBack;
@@ -67,17 +65,17 @@ export function OfficeCard({ images }: { images: OfficeCardImages }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Office business card, ${showBack ? 'back' : 'front'}`}
+      accessibilityLabel={`${label}, ${showBack ? 'back' : 'front'}`}
       accessibilityHint="Turns the card over"
       onPress={() => void flip()}
       style={styles.pressable}
     >
       <View style={[styles.card, size]}>
         <Animated.View style={[styles.face, face(0, [1, 1, 0, 0])]}>
-          <CardImage image={front} label="Office business card, front" />
+          {front}
         </Animated.View>
         <Animated.View style={[styles.face, face(180, [0, 0, 1, 1])]}>
-          <CardImage image={back} label="Office business card, back" />
+          {back}
         </Animated.View>
       </View>
       <View style={styles.hint}>
@@ -87,6 +85,34 @@ export function OfficeCard({ images }: { images: OfficeCardImages }) {
         </Text>
       </View>
     </Pressable>
+  );
+}
+
+/** The printed office card. With both sides, a tap turns it over. */
+export function OfficeCard({ images }: { images: OfficeCardImages }) {
+  const { front, back } = images;
+  const first = front ?? back;
+  if (!first) return null;
+
+  const aspectRatio = aspectOf(first);
+  // A tall card is narrowed, so it does not fill the whole screen.
+  const size = { aspectRatio, maxWidth: aspectRatio < 1 ? 320 : undefined };
+
+  if (!front || !back) {
+    return (
+      <View style={[styles.card, size]}>
+        <CardImage image={first} label={`Office business card, ${front ? 'front' : 'back'}`} />
+      </View>
+    );
+  }
+
+  return (
+    <FlipCard
+      aspectRatio={aspectRatio}
+      label="Office business card"
+      front={<CardImage image={front} label="Office business card, front" />}
+      back={<CardImage image={back} label="Office business card, back" />}
+    />
   );
 }
 

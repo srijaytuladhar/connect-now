@@ -47,7 +47,7 @@ export default function TabsLayout() {
             headerShown: false,
             tabBarActiveTintColor: colors.primary,
             tabBarInactiveTintColor: colors.textMuted,
-            // Small, and let into the tab's own padding, so five labels fit on a narrow phone.
+            // Small, and let into the tab's own padding, so the labels fit on a narrow phone.
             tabBarLabelStyle: { fontSize: 10, fontWeight: '600', minWidth: 44, textAlign: 'center' },
             tabBarLabelPosition: 'below-icon',
             tabBarStyle: {
@@ -66,7 +66,6 @@ export default function TabsLayout() {
             options={{
               title: 'Home',
               tabBarIcon: icon('home', 'home-outline'),
-              tabBarItemStyle: styles.wide,
             }}
           />
           <Tabs.Screen
@@ -74,21 +73,17 @@ export default function TabsLayout() {
             options={{
               title: 'Profile',
               tabBarIcon: icon('person', 'person-outline'),
-              tabBarItemStyle: styles.wide,
             }}
           />
+          {/* Two tabs on each side, so the gap for Connect is exactly in the middle. */}
           <Tabs.Screen name="connect" options={{ title: 'Connect', tabBarButton: ConnectGap }} />
           <Tabs.Screen
             name="contacts"
-            options={{ title: 'Contacts', tabBarIcon: icon('people', 'people-outline') }}
+            options={{ title: 'Contacts', tabBarIcon: icon('book', 'book-outline') }}
           />
           <Tabs.Screen
             name="chat"
             options={{ title: 'Chat', tabBarIcon: icon('chatbubbles', 'chatbubbles-outline') }}
-          />
-          <Tabs.Screen
-            name="settings"
-            options={{ title: 'Settings', tabBarIcon: icon('settings', 'settings-outline') }}
           />
         </Tabs>
         <ConnectMenu />
@@ -99,6 +94,4 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  // Two tabs on the left against three on the right: this keeps Connect in the middle.
-  wide: { flex: 1.5 },
 });

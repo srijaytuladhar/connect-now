@@ -1,4 +1,5 @@
-import type { DemoUser } from '@/lib/demoUsers';
+import { DEMO_USERS, type DemoUser } from '@/lib/demoUsers';
+import { isSamePerson, useContactsStore } from '@/store/contactsStore';
 import { useAuthStore } from '@/store/authStore';
 import { useProfileStore } from '@/store/profileStore';
 import type { Profile } from '@/types';
@@ -18,6 +19,17 @@ export function logInAsDemo({ id, email, profile }: DemoUser) {
     },
     setupDone: { ...state.setupDone, [id]: true },
   }));
+
+  // The demo people know each other: whenever one logs in, the other is in their contacts.
+  // An existing contact is left as it is, so it is never duplicated or overwritten.
+  for (const other of DEMO_USERS) {
+    if (other.id === id) continue;
+    const saved = useContactsStore.getState().contacts[id] ?? [];
+    const profileData = { ...other.profile, updatedAt: now };
+    if (!saved.some((contact) => isSamePerson(contact.profile, profileData))) {
+      useContactsStore.getState().saveContact(id, profileData);
+    }
+  }
 
   useAuthStore.setState((state) => ({
     users: state.users.some((user) => user.id === id)

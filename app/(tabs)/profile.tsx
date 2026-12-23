@@ -4,6 +4,7 @@ import { OfficeCardEditor } from '@/components/OfficeCardEditor';
 import { ProfilePhotoEditor } from '@/components/ProfilePhotoEditor';
 import { Screen } from '@/components/Screen';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { SettingsSection } from '@/components/SettingsSection';
 import { StateView } from '@/components/StateView';
 import { showSuccess } from '@/lib/toast';
 import { useCurrentProfile } from '@/store/profileStore';
@@ -26,6 +27,7 @@ export default function ProfileScreen() {
       />
       <OfficeCardEditor profile={profile} />
       <EntrySections profile={profile} />
+      <SettingsSection />
     </Screen>
   );
 }
