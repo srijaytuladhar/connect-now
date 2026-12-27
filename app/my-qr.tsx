@@ -10,13 +10,13 @@ import { StateView } from '@/components/StateView';
 import { gradientFor, MIN_TAP_SIZE, radius, spacing, typography } from '@/constants/theme';
 import { goBack } from '@/lib/navigation';
 import { createQrArt } from '@/lib/qrArt';
-import { encodeSharePayload } from '@/lib/sharePayload';
+import { encodeQrPayload } from '@/lib/sharePayload';
 import { useCurrentProfile } from '@/store/profileStore';
 
 export default function MyQrScreen() {
   const { width, height } = useWindowDimensions();
   const profile = useCurrentProfile();
-  const encoded = profile ? encodeSharePayload(profile) : null;
+  const encoded = profile ? encodeQrPayload(profile) : null;
   const data = encoded && encoded.size !== 'too-large' ? encoded.data : null;
   const art = useMemo(() => {
     try {
@@ -75,8 +75,14 @@ export default function MyQrScreen() {
           </FadeIn>
           <View style={styles.hint}>
             <Ionicons name="scan" size={18} color="#FFFFFF" />
-            <Text style={styles.hintText}>Ask them to tap Connect, then Receive</Text>
+            <Text style={styles.hintText}>Scan with this app, or any phone camera</Text>
           </View>
+          {encoded.complete ? null : (
+            <Text style={styles.warning}>
+              Your education and work history do not fit in the code, so only your contact details
+              are in it.
+            </Text>
+          )}
           {encoded.size === 'large' ? (
             <Text accessibilityRole="alert" style={styles.warning}>
               Your profile is large, so this code may be hard to scan. Turn up the screen

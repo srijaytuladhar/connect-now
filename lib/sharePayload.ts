@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { isIsoDate, sortNewestFirst } from '@/lib/dates';
 import { LIMITS } from '@/lib/validation';
+import { buildVCard, parseVCard } from '@/lib/vcard';
 import type { Profile, ProfileData, SharePayload } from '@/types';
 
 /** Above this a QR code gets dense and harder to scan from a phone screen. */
@@ -110,11 +111,95 @@ export function encodeSharePayload(profile: Profile): EncodedShare {
   return { data, bytes, size };
 }
 
+export interface EncodedQr extends EncodedShare {
+  /** False when only the basic details fit, so education and work history are left out. */
+  complete: boolean;
+}
+
+/**
+ * What the QR code holds: a standard vCard, which any phone camera can offer to save as a
+ * contact. This app's own line, with the rest of the profile, rides along inside it. If that
+ * makes the code too big, the code carries the plain vCard alone.
+ */
+export function encodeQrPayload(profile: Profile): EncodedQr {
+  const { education, experience } = toSharePayload(profile).profile;
+  const { yearsOfExperience: years, updatedAt } = profile;
+  const extra = JSON.stringify({ v: 1, years, education, experience, updatedAt });
+
+  const full = buildVCard(profile, { note: false, extra });
+  const fullBytes = utf8ByteLength(full);
+  if (fullBytes <= MAX_BYTES) {
+    return { data: full, bytes: fullBytes, size: fullBytes > WARN_BYTES ? 'large' : 'ok', complete: true };
+  }
+
+  const basic = buildVCard(profile, { note: false });
+  const basicBytes = utf8ByteLength(basic);
+  return {
+    data: basic,
+    bytes: basicBytes,
+    size: basicBytes > MAX_BYTES ? 'too-large' : basicBytes > WARN_BYTES ? 'large' : 'ok',
+    complete: false,
+  };
+}
+
+const clip = (value: string | undefined, max: number) => (value ?? '').slice(0, max);
+
+/** Reads a vCard: this app's, with the whole profile, or any other app's, with the basics. */
+function decodeVCard(raw: string): DecodeResult {
+  const card = parseVCard(raw);
+  if (!card) return { ok: false, error: 'This QR code is not a contact card.' };
+
+  const basic: ProfileData = {
+    fullName: clip(card.fullName, LIMITS.name),
+    title: clip(card.title, LIMITS.title),
+    address: clip(card.address, LIMITS.address),
+    workplace: clip(card.workplace, LIMITS.organisation),
+    ...(card.email ? { email: clip(card.email, LIMITS.email) } : {}),
+    ...(card.phone ? { phone: clip(card.phone, LIMITS.phone) } : {}),
+    yearsOfExperience: null,
+    education: [],
+    experience: [],
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (card.extra) {
+    try {
+      const extra = JSON.parse(card.extra) as Record<string, unknown>;
+      const parsed = payloadSchema.safeParse({
+        v: 1,
+        profile: {
+          ...basic,
+          yearsOfExperience: extra.years ?? null,
+          education: extra.education ?? [],
+          experience: extra.experience ?? [],
+          updatedAt: extra.updatedAt ?? basic.updatedAt,
+        },
+      });
+      if (parsed.success) {
+        const { profile } = parsed.data;
+        return {
+          ok: true,
+          profile: {
+            ...profile,
+            education: sortNewestFirst(profile.education),
+            experience: sortNewestFirst(profile.experience),
+          },
+        };
+      }
+    } catch {
+      // Damaged extra line: fall back to the basics below.
+    }
+  }
+  return { ok: true, profile: basic };
+}
+
 export type DecodeResult = { ok: true; profile: ProfileData } | { ok: false; error: string };
 
 const NOT_OURS = 'This QR code is not a Connect Now code.';
 
 export function decodeSharePayload(raw: string): DecodeResult {
+  if (/^\s*BEGIN:VCARD/i.test(raw)) return decodeVCard(raw);
+
   let json: unknown;
   try {
     json = JSON.parse(raw);
