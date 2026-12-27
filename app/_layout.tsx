@@ -50,6 +50,7 @@ function RootNavigator() {
         <Stack.Screen name="received" options={{ title: 'Received profile' }} />
         <Stack.Screen name="contacts/[id]" options={{ title: 'Contact' }} />
         <Stack.Screen name="conversation/[id]" options={{ title: 'Chat' }} />
+        <Stack.Screen name="upgrade" options={{ title: 'Upgrade' }} />
         <Stack.Screen name="nfc" options={{ title: 'Connect' }} />
         <Stack.Screen name="nfc-share" options={{ title: 'Share via NFC' }} />
         <Stack.Screen name="nfc-receive" options={{ title: 'Receive via NFC' }} />

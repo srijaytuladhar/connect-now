@@ -34,6 +34,7 @@ export default function HomeScreen() {
       </FadeIn>
       <Button title="Share my card" icon="qr-code-outline" onPress={() => router.push('/my-qr')} />
       <Button title="Edit profile" variant="secondary" onPress={() => router.push('/profile')} />
+      <Button title="Upgrade" icon="sparkles" variant="ghost" onPress={() => router.push('/upgrade')} />
     </Screen>
   );
 }
