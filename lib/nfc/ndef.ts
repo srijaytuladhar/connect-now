@@ -2,36 +2,52 @@
 export const PROFILE_MIME_TYPE = 'application/vnd.profileshare+json';
 
 const TNF_MIME = 0x02;
-const MESSAGE_BEGIN_AND_END = 0xc0;
 const SHORT_RECORD = 0x10;
 
 /** Largest file a Type 4 tag can describe. */
 export const MAX_NDEF_FILE_BYTES = 0x7fff;
 
-/** Builds the tag's data file: a two-byte length followed by the NDEF record. */
-export function buildNdefFile(json: string): Uint8Array {
-  const encoder = new TextEncoder();
-  const type = encoder.encode(PROFILE_MIME_TYPE);
-  const payload = encoder.encode(json);
+/** Phones read this type without any app: Android offers to save it to the Contacts app. */
+export const VCARD_MIME_TYPE = 'text/vcard';
+
+const encoder = new TextEncoder();
+
+/** One record: a MIME type and its data. The flags say where it sits in the message. */
+function mimeRecord(mime: string, data: string, first: boolean, last: boolean): number[] {
+  const type = encoder.encode(mime);
+  const payload = encoder.encode(data);
   const short = payload.length < 256;
   const size = payload.length;
+  const flags =
+    (first ? 0x80 : 0) | (last ? 0x40 : 0) | (short ? SHORT_RECORD : 0) | TNF_MIME;
 
-  const header = [
-    MESSAGE_BEGIN_AND_END | (short ? SHORT_RECORD : 0) | TNF_MIME,
+  return [
+    flags,
     type.length,
     ...(short
       ? [size]
       : [(size >>> 24) & 0xff, (size >>> 16) & 0xff, (size >>> 8) & 0xff, size & 0xff]),
+    ...type,
+    ...payload,
   ];
-  const messageLength = header.length + type.length + payload.length;
-  if (messageLength + 2 > MAX_NDEF_FILE_BYTES) {
+}
+
+/**
+ * Builds the tag's data file: a two-byte length followed by the NDEF message. With a vCard,
+ * it comes first, because a phone without the app acts on the first record. This app finds
+ * its own record wherever it is.
+ */
+export function buildNdefFile(json: string, vcard?: string): Uint8Array {
+  const records = vcard
+    ? [...mimeRecord(VCARD_MIME_TYPE, vcard, true, false), ...mimeRecord(PROFILE_MIME_TYPE, json, false, true)]
+    : mimeRecord(PROFILE_MIME_TYPE, json, true, true);
+
+  if (records.length + 2 > MAX_NDEF_FILE_BYTES) {
     throw new Error('Profile is too large to send by NFC');
   }
 
-  const file = new Uint8Array(messageLength + 2);
-  file.set([messageLength >> 8, messageLength & 0xff, ...header], 0);
-  file.set(type, 2 + header.length);
-  file.set(payload, 2 + header.length + type.length);
+  const file = new Uint8Array(records.length + 2);
+  file.set([records.length >> 8, records.length & 0xff, ...records]);
   return file;
 }
 

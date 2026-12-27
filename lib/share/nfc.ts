@@ -2,7 +2,18 @@ import { Platform } from 'react-native';
 import { buildNdefFile } from '@/lib/nfc/ndef';
 import { hasNativeModule, loadEmulator, NEEDS_BUILD } from '@/lib/nfc/native';
 import { createType4Tag } from '@/lib/nfc/type4Tag';
+import { buildVCard } from '@/lib/vcard';
 import type { ShareChannel } from '@/lib/share/types';
+
+/** The vCard for a share payload, or nothing if it cannot be read. */
+function vCardFrom(payload: string): string | undefined {
+  try {
+    const { profile } = JSON.parse(payload) as { profile: Parameters<typeof buildVCard>[0] };
+    return buildVCard(profile);
+  } catch {
+    return undefined;
+  }
+}
 
 /** Phone to phone: this phone acts as an NFC tag that the other phone reads. Android only. */
 export const nfcChannel: ShareChannel = {
@@ -18,7 +29,8 @@ export const nfcChannel: ShareChannel = {
   },
 
   share: async (payload, { signal, onSent }) => {
-    const tag = createType4Tag(buildNdefFile(payload), onSent);
+    // The contact card goes first, so a phone without this app can still save the person.
+    const tag = createType4Tag(buildNdefFile(payload, vCardFrom(payload)), onSent);
     const session = await loadEmulator().beginSession(
       {
         onApdu: ({ command }) => tag.respond(command),
