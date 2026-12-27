@@ -7,6 +7,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { StateView } from '@/components/StateView';
 import { radius, shadow, spacing, typography } from '@/constants/theme';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { formatDate, toIsoDate } from '@/lib/dates';
 import { useContacts } from '@/store/contactsStore';
 import type { Contact } from '@/types';
 
@@ -14,11 +15,18 @@ function Row({ contact }: { contact: Contact }) {
   const { colors } = useAppTheme();
   const { fullName, title, workplace } = contact.profile;
   const detail = [title, workplace].filter(Boolean).join(' · ');
+  const savedOn = new Date(contact.savedAt);
+  const connection = [
+    contact.metAt ? `Met at ${contact.metAt}` : '',
+    Number.isNaN(savedOn.getTime()) ? '' : formatDate(toIsoDate(savedOn)),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${fullName}, ${detail}`}
+      accessibilityLabel={`${fullName}, ${detail}${connection ? `, ${connection}` : ''}`}
       accessibilityHint="Opens their card"
       onPress={() => router.push({ pathname: '/contacts/[id]', params: { id: contact.id } })}
       style={({ pressed }) => [
@@ -27,7 +35,7 @@ function Row({ contact }: { contact: Contact }) {
         pressed && styles.pressed,
       ]}
     >
-      <Avatar name={fullName} size={48} />
+      <Avatar name={fullName} photo={contact.profile.photo} size={48} />
       <View style={styles.text}>
         <Text numberOfLines={1} style={[typography.title, { color: colors.text }]}>
           {fullName}
@@ -35,6 +43,11 @@ function Row({ contact }: { contact: Contact }) {
         <Text numberOfLines={1} style={[typography.caption, { color: colors.textMuted }]}>
           {detail}
         </Text>
+        {connection ? (
+          <Text numberOfLines={1} style={[typography.caption, { color: colors.primary }]}>
+            {connection}
+          </Text>
+        ) : null}
       </View>
       <Ionicons name="chevron-forward" size={22} color={colors.textMuted} />
     </Pressable>

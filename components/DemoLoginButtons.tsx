@@ -30,7 +30,7 @@ export function DemoLoginButtons() {
               pressed && styles.pressed,
             ]}
           >
-            <Avatar name={demo.profile.fullName} size={52} />
+            <Avatar name={demo.profile.fullName} photo={demo.profile.photo} size={52} />
             <Text style={[styles.name, { color: colors.text }]}>{demo.profile.fullName}</Text>
             <Text style={[styles.title, { color: colors.textMuted }]}>{demo.profile.title}</Text>
           </Pressable>

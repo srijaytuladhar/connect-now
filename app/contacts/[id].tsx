@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Button } from '@/components/Button';
+import { ConnectionInfo } from '@/components/ConnectionInfo';
 import { ProfileCard } from '@/components/ProfileCard';
 import { Screen } from '@/components/Screen';
 import { StateView } from '@/components/StateView';
@@ -40,7 +41,10 @@ export default function ContactScreen() {
 
   return (
     <Screen>
-      <ProfileCard profile={contact.profile} />
+      <ProfileCard
+        profile={contact.profile}
+        aboveContact={<ConnectionInfo key={contact.id} userId={userId} contact={contact} />}
+      />
       <Button title="Remove contact" variant="danger" icon="trash-outline" onPress={remove} />
     </Screen>
   );

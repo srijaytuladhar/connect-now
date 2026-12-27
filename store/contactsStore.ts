@@ -15,6 +15,8 @@ interface ContactsState extends PersistedContacts {
   /** Adds the person, or updates them if they are already saved. */
   saveContact: (userId: string, profile: ProfileData) => void;
   removeContact: (userId: string, contactId: string) => void;
+  /** Where you first met them. An empty place clears it. */
+  saveMetAt: (userId: string, contactId: string, place: string) => void;
 }
 
 const same = (a = '', b = '') => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -43,6 +45,16 @@ export const useContactsStore = create<ContactsState>()(
             : [...list, { id: createId(), profile, savedAt: new Date().toISOString() }];
           return { contacts: { ...state.contacts, [userId]: next } };
         }),
+
+      saveMetAt: (userId, contactId, place) =>
+        set((state) => ({
+          contacts: {
+            ...state.contacts,
+            [userId]: (state.contacts[userId] ?? []).map((c) =>
+              c.id === contactId ? { ...c, metAt: place.trim() || undefined } : c,
+            ),
+          },
+        })),
 
       removeContact: (userId, contactId) =>
         set((state) => ({

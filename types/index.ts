@@ -75,6 +75,8 @@ export interface Contact {
   id: string;
   profile: ProfileData;
   savedAt: string;
+  /** Where the two of you first met, written by the user. */
+  metAt?: string;
 }
 
 export interface SharePayload {

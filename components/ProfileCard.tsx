@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
 import { ContactDetails } from '@/components/ContactDetails';
@@ -21,7 +22,14 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 /** The digital business card, used for your own profile and for scanned ones. */
-export function ProfileCard({ profile }: { profile: ProfileData }) {
+export function ProfileCard({
+  profile,
+  aboveContact,
+}: {
+  profile: ProfileData;
+  /** Shown between the card and the contact details. */
+  aboveContact?: ReactNode;
+}) {
   const { colors } = useAppTheme();
   const { yearsOfExperience, experience, education, officeCard } = profile;
   const hasOfficeCard = Boolean(officeCard?.front || officeCard?.back);
@@ -51,6 +59,8 @@ export function ProfileCard({ profile }: { profile: ProfileData }) {
           </View>
         </View>
       )}
+
+      {aboveContact}
 
       <ContactDetails profile={profile} showIdentity={hasOfficeCard} />
 

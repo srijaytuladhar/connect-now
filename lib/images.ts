@@ -12,6 +12,8 @@ const BUNDLED: Record<string, ImageSourcePropType> = {
   'srijay-back': require('@/assets/cards/srijay-back.png'),
   'kumar-front': require('@/assets/cards/kumar-front.png'),
   'kumar-back': require('@/assets/cards/kumar-back.png'),
+  'srijay-photo': require('@/assets/photos/srijay.jpg'),
+  'kumar-photo': require('@/assets/photos/kumar.jpg'),
 };
 /** The browser keeps pictures in localStorage, which only holds a few megabytes. */
 const MAX_WEB_CHARS = 1_500_000;

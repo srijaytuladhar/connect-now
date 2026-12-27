@@ -2,9 +2,11 @@ import { DEMO_USERS, type DemoUser } from '@/lib/demoUsers';
 import { isSamePerson, useContactsStore } from '@/store/contactsStore';
 import { useAuthStore } from '@/store/authStore';
 import { useProfileStore } from '@/store/profileStore';
-import type { Profile } from '@/types';
+import type { Profile, StoredImage } from '@/types';
 
 /** Signs in as a ready-made person, creating them on this device the first time. */
+const isBundled = (image?: StoredImage) => !image || image.uri.startsWith('bundled:');
+
 export function logInAsDemo({ id, email, profile }: DemoUser) {
   const now = new Date().toISOString();
 
@@ -15,7 +17,14 @@ export function logInAsDemo({ id, email, profile }: DemoUser) {
     profiles: {
       ...state.profiles,
       // Undefined the first time, so the cast lets the defaults above count.
-      [id]: { ...profile, userId: id, updatedAt: now, ...(state.profiles[id] as Profile | undefined) },
+      [id]: {
+        ...profile,
+        userId: id,
+        updatedAt: now,
+        ...(state.profiles[id] as Profile | undefined),
+        // The sample photo always wins over an earlier sample, but not over one the user picked.
+        ...(isBundled(state.profiles[id]?.photo) ? { photo: profile.photo } : {}),
+      },
     },
     setupDone: { ...state.setupDone, [id]: true },
   }));
@@ -26,7 +35,9 @@ export function logInAsDemo({ id, email, profile }: DemoUser) {
     if (other.id === id) continue;
     const saved = useContactsStore.getState().contacts[id] ?? [];
     const profileData = { ...other.profile, updatedAt: now };
-    if (!saved.some((contact) => isSamePerson(contact.profile, profileData))) {
+    const existing = saved.find((contact) => isSamePerson(contact.profile, profileData));
+    // A contact saved with no photo, or an older sample one, is refreshed to the current photo.
+    if (!existing || (isBundled(existing.profile.photo) && existing.profile.photo?.uri !== profileData.photo?.uri)) {
       useContactsStore.getState().saveContact(id, profileData);
     }
   }

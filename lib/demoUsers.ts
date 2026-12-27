@@ -9,6 +9,13 @@ export interface DemoUser {
 /** A sample card from assets/cards, drawn by scripts/demo-cards.py. */
 const card = (name: string) => ({ uri: `bundled:${name}`, width: 1050, height: 600 });
 
+/** A sample profile photo from assets/photos. */
+const photo = (name: string, width: number, height: number) => ({
+  uri: `bundled:${name}`,
+  width,
+  height,
+});
+
 // Ready-made people for trying the app without signing up. Only years were given for the
 // dates, so each period starts in January and ends in December.
 export const DEMO_USERS: DemoUser[] = [
@@ -22,6 +29,7 @@ export const DEMO_USERS: DemoUser[] = [
       workplace: 'Fonepay',
       email: 'srijay@demo.test',
       phone: '+977 9800000001',
+      photo: photo('srijay-photo', 378, 484),
       officeCard: { front: card('srijay-front'), back: card('srijay-back') },
       yearsOfExperience: 5,
       experience: [
@@ -66,6 +74,7 @@ export const DEMO_USERS: DemoUser[] = [
       workplace: 'Possible Health',
       email: 'kumar@demo.test',
       phone: '+977 9800000002',
+      photo: photo('kumar-photo', 640, 640),
       officeCard: { front: card('kumar-front'), back: card('kumar-back') },
       yearsOfExperience: 5,
       experience: [
